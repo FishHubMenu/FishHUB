@@ -1,0 +1,49 @@
+local TARGET_PLACE_ID = 18192562963
+local REMOTE_URL = "https://raw.githubusercontent.com/FishHubMenu/FishHUB-CDVN/refs/heads/main/FISHHUB-CDVN.lua"
+
+local function safeLoadRemote(url)
+    local ok, response = pcall(function()
+        return game:HttpGet(url)
+    end)
+
+    if not ok then
+        warn("HttpGet failed:", response)
+        return false, response
+    end
+
+    local chunk, loadErr
+    if loadstring then
+        chunk, loadErr = pcall(loadstring, response)
+    else
+        chunk, loadErr = pcall(load, response)
+    end
+
+    if not chunk then
+        warn("Compile/load error:", loadErr)
+        return false, loadErr
+    end
+
+    local ok2, execErr = pcall(function()
+        if type(loadstring) == "function" then
+            loadstring(response)()
+        else
+            load(response)()
+        end
+    end)
+
+    if not ok2 then
+        warn("Remote script execution error:", execErr)
+        return false, execErr
+    end
+
+    return true
+end
+
+if tostring(game.PlaceId) == tostring(TARGET_PLACE_ID) then
+    local success, err = safeLoadRemote(REMOTE_URL)
+    if not success then
+        warn("Failed to load remote menu:", err)
+    end
+else
+    
+end
